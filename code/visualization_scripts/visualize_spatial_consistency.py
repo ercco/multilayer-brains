@@ -20,8 +20,9 @@ nLayers = 2
 
 # path parts for reading data
 consistencySaveStem = '/scratch/nbe/alex/private/tarmo/article_runs/maxcorr'
-jobLabels = ['filtered Brainnetome left','filtered Brainnetome right','template','reference'] # This label specifies the job submitted to Triton; there may be several jobs saved under each subject
-clusteringMethods = ['','','','']
+jobLabels = ['template_glasser'] 
+#['filtered Brainnetome left','filtered Brainnetome right','template','reference'] # This label specifies the job submitted to Triton; there may be several jobs saved under each subject
+clusteringMethods = ['','','']
 # NOTE: before running the script, check that consistencySaveStem, jobLabel, clusteringMethods, and savePath (specified further below) match your data
 blacklistedROIs = []#np.arange(211,247)
 blacklistWholeROIs = True # if True, all ROIs with blacklisted voxels are removed; if False, blacklisted voxels are removed but rest of the ROI kept, which affects size distribution
@@ -31,10 +32,10 @@ if len(blacklistedROIs) > 0:
     iniDataFolder = '/scratch/nbe/alex/private/janne/preprocessed_ini_data/'
 
 # path parths for saving
-pooledDataSavePath = '/m/cs/scratch/networks/aokorhon/multilayer/outcome/spatial_consistency/pooled_spatial_consistency_data_filtered_multiplex.pkl'
-consFigureSavePath = '/m/cs/scratch/networks/aokorhon/multilayer/outcome/article_figs/consistency_distributions_filtered_multiplex.pdf'
-sizeFigureSavePath = '/m/cs/scratch/networks/aokorhon/multilayer/outcome/article_figs/size_distributions_filtered_multiplex.pdf'
-consSizeFigureSavePath = '/m/cs/scratch/networks/aokorhon/multilayer/outcome/article_figs/size_vs_consistency_filtered_multiplex.pdf'
+pooledDataSavePath = '/m/cs/scratch/networks/aokorhon/multilayer/outcome/spatial_consistency/pooled_spatial_consistency_data_template_glasser.pkl'
+consFigureSavePath = '/m/cs/scratch/networks/aokorhon/multilayer/outcome/article_figs/consistency_distributions_template_glasser.pdf'
+sizeFigureSavePath = '/m/cs/scratch/networks/aokorhon/multilayer/outcome/article_figs/size_distributions_template_glasser.pdf'
+consSizeFigureSavePath = '/m/cs/scratch/networks/aokorhon/multilayer/outcome/article_figs/size_vs_consistency_template_glasser.pdf'
 
 # distribution and visualization parameters
 nConsBins = 50
@@ -46,8 +47,9 @@ excludeSingleVoxels = True
 stdAlpha = 0.05
 filteredMultiplex = False
 
-calculatePValues = True
-pValuePairs = [('ReHo_seeds_weighted_mean_consistency_voxelwise_thresholding_03_regularization-100', 'ReHo_seeds_weighted_mean_consistency_voxelwise_thresholding_03_regularization-100_full_run')]
+calculatePValues = False
+pValuePairs = [('constrained_random_seeds_weighted_mean_consistency_voxelwise_thresholding_03_regularization-100','ReHo_seeds_weighted_mean_consistency_voxelwise_thresholding_03_regularization-100'),('random_seeds_weighted_mean_consistency_voxelwise_thresholding_03_regularization-100','ReHo_seeds_weighted_mean_consistency_voxelwise_thresholding_03_regularization-100'),('constrained_random_seeds_weighted_mean_consistency_voxelwise_thresholding_03_regularization-100','template_brainnetome'),('random_seeds_weighted_mean_consistency_voxelwise_thresholding_03_regularization-100','template_brainnetome')]
+#[('ReHo_seeds_weighted_mean_consistency_voxelwise_thresholding_03_regularization-100', 'ReHo_seeds_weighted_mean_consistency_voxelwise_thresholding_03_regularization-100_full_run')]
 
 # TODO: add an option for removing the last ROI before calculating distributions (lists without the last ROI are defined so that sum(ROISizes) < nRefVoxels)
 
@@ -168,16 +170,6 @@ if len(blacklistedROIs) > 0:
     print 'On average N ROIs removed by blacklisting:', nBlacklisted
     print 'On average N ROIs modified by blacklisting:', nModified
 
-# calculating p-values for desired clustering method pairs
-if calculatePValues:
-    for pValuePair in pValuePairs:
-        assert pValuePair[0] in jobLabels, 'unknown job label in desired p-value pairs, please check'
-        assert pValuePair[1] in jobLabels, 'unknown job label in desired p-value pairs, please check'
-        ind1 = jobLabels.index(pValuePair[0])
-        ind2 = jobLabels.index(pValuePair[1])
-        _, p = ttest_ind(pooledConsistencies[ind1], pooledConsistencies[ind2])
-        print('p-value between %s and %s: %.10f') % (pValuePair[0], pValuePair[1], p) 
-
 # calculating and visualizing consistency distributions
 consFig = plt.figure(1)
 consAx = consFig.add_subplot(111)
@@ -251,6 +243,17 @@ for pooledConsistency, sizes, jobLabel, clusteringMethod, color, alpha in zip(po
         consPerSizeStd,_,_ = binned_statistic(consPerSizeData[:, 0], consPerSizeData[:, 1], statistic='std', bins=sizeBinEdges)
         consSizeAx.plot(sizeBinCenters,consPerSize,color=color,alpha=alpha,label=label)
         consSizeAx.fill_between(sizeBinCenters,consPerSize-consPerSizeStd,consPerSize+consPerSizeStd,color=color,alpha=stdAlpha,label=label)
+
+# calculating p-values for desired clustering method pairs
+if calculatePValues:
+    for pValuePair in pValuePairs:
+        assert pValuePair[0] in jobLabels, 'unknown job label in desired p-value pairs, please check'
+        assert pValuePair[1] in jobLabels, 'unknown job label in desired p-value pairs, please check'
+        ind1 = jobLabels.index(pValuePair[0])
+        ind2 = jobLabels.index(pValuePair[1])
+        _, p = ttest_ind(pooledConsistencies[ind1], pooledConsistencies[ind2])
+        print('p-value between %s and %s: %.10f') % (pValuePair[0], pValuePair[1], p)
+
 
 plt.figure(1)
 

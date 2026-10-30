@@ -14,12 +14,13 @@ import network_construction as nc
 subjectIds = ['b1k','d3a','d4w','d6i','e6x','g3r','i2p','i7c','m3s','m8f','n5n','n5s','n6z','o9e','p5n','p9u','q4c','r9j','t1u','t9n','t9u','v1i','v5b','y6g','z4t']
 
 runNumbers = [2,3,4,5,6,7,8,9,10]
-nLayers = 2
+nLayersList = [2]
 
 # path parts for reading data
 consistencySaveStem = '/scratch/nbe/alex/private/tarmo/article_runs/maxcorr'
-jobLabels = ['template_brainnetome','craddock','random_balls','ReHo_seeds_weighted_mean_consistency_voxelwise_thresholding_03_regularization-100','ReHo_seeds_min_correlation_voxelwise_thresholding_03'] # This label specifies the job submitted to Triton; there may be several jobs saved under each subject
-clusteringMethods = ['','','','','']
+jobLabels = ['template_glasser']
+#['template_brainnetome','craddock','random_balls','ReHo_seeds_weighted_mean_consistency_voxelwise_thresholding_03_regularization-100','ReHo_seeds_min_correlation_voxelwise_thresholding_03'] # This label specifies the job submitted to Triton; there may be several jobs saved under each subject
+clusteringMethods = ['']
 # NOTE: before running the script, check that consistencySaveStem, jobLabel, clusteringMethods, and savePath (specified further below) match your data
 blacklistedROIs = [] # use np.arange(211,247) to remove subcortical areas
 blacklistWholeROIs = True # if True, all ROIs with blacklisted voxels are removed; if False, blacklisted voxels are removed but rest of the ROI kept, which affects size distribution
@@ -29,7 +30,7 @@ if len(blacklistedROIs) > 0:
     iniDataFolder = '/scratch/nbe/alex/private/janne/preprocessed_ini_data/'
 
 # path parths for saving
-pooledDataSavePath = '/m/cs/scratch/networks/aokorhon/multilayer/outcome/spatial_consistency/pooled_spatial_consistency_data_for_fig_max_size.pkl'
+pooledDataSavePath = '/m/cs/scratch/networks/aokorhon/multilayer/outcome/spatial_consistency/pooled_spatial_consistency_data_template_glasser.pkl'
 # distribution and visualization parameters
 nConsBins = 50
 sizeBinFactor = 1.2
@@ -55,7 +56,7 @@ if __name__=='__main__':
         nBlacklisted = []
         nModified = []
 
-    for i, (jobLabel,clusteringMethod) in enumerate(zip(jobLabels,clusteringMethods)):
+    for i, (jobLabel,clusteringMethod,nLayers) in enumerate(zip(jobLabels,clusteringMethods,nLayersList)):
         nROIs = []
         nSingles = []
         maxSize = []

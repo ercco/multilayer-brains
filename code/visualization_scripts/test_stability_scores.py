@@ -20,8 +20,12 @@ f.close()
 assert p_reference in data.keys(), 'reference key for statistical testing is not included in data keys, please check'
 assert np.all(np.array([target in data.keys() for target in p_targets])), 'some of the target keys are not included in data keys, please check'
 
-reference_data = [d[0] for d in data[p_reference]] # data contaains stability score-size pairs
-target_data = [[d[0] for d in data[target]] for target in p_targets]
+if isinstance(data[p_reference][0], tuple):
+    reference_data = [d[0] for d in data[p_reference]] # data contains stability score-size pairs
+    target_data = [[d[0] for d in data[target]] for target in p_targets]
+else:
+    reference_data = data[p_reference] # data contains values
+    target_data = [data[data[target] for target in p_targets]
 
 reference_percentile = np.percentile(reference_data, percentile_to_check)
 reference_median = np.median(reference_data)

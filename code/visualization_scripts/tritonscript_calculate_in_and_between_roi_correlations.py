@@ -19,7 +19,8 @@ combinedArray = list(itertools.product(subjectIds,runNumbers)) # len=225
 subjectFolder = '/m/nbe/scratch/alex/private/tarmo/article_runs/maxcorr/'
 niiDataFileStem = '/m/nbe/scratch/alex/private/janne/preprocessed_ini_data/'
 niiDataFileName = 'detrended_maxCorr5comp.nii'
-clusteringMethods = ['template_brainnetome','craddock','random_balls','ReHo_seeds_weighted_mean_consistency_voxelwise_thresholding_03_regularization-100','ReHo_seeds_min_correlation_voxelwise_thresholding_03']
+clusteringMethods = ['template_glasser']
+#['template_brainnetome','craddock','random_balls','ReHo_seeds_weighted_mean_consistency_voxelwise_thresholding_03_regularization-100','ReHo_seeds_min_correlation_voxelwise_thresholding_03']
 netIdentificator = '2_layers/net'
 nLayers = 2
 

@@ -20,12 +20,13 @@ niiDataFileName = '/detrended_maxCorr5comp.nii'
 consistencySaveStem = '/scratch/nbe/alex/private/tarmo/article_runs/maxcorr'
 netIdentificator = '2_layers/net'
 nLayers = 2
-jobLabels = ['template_brainnetome','craddock','random_balls','ReHo_seeds_weighted_mean_consistency_voxelwise_thresholding_03_regularization-100','ReHo_seeds_min_correlation_voxelwise_thresholding_03'] # This label specifies the job submitted to Triton; there may be several jobs saved under each subject
+jobLabels = ['template_glasser']
+#['template_brainnetome','craddock','random_balls','ReHo_seeds_weighted_mean_consistency_voxelwise_thresholding_03_regularization-100','ReHo_seeds_min_correlation_voxelwise_thresholding_03'] # This label specifies the job submitted to Triton; there may be several jobs saved under each subject
 clusteringMethods = ['','','','','']
 # NOTE: before running the script, check that data paths, jobLabels, clusteringMethods, and savePath (specified further below) match your data
 
 # path parts for saving
-consistencyInNextWindowSaveStem = '/m/cs/scratch/networks/aokorhon/multilayer/outcome/spatial_consistency/next_window/consistency_in_next_window_no_single_voxels'
+consistencyInNextWindowSaveStem = '/m/cs/scratch/networks/aokorhon/multilayer/outcome/spatial_consistency/next_window/consistency_in_next_window_no_single_voxels_template_glasser'
 
 # time window parameters
 timewindow = 80 # This is the time window length used to construct the ROIs

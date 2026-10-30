@@ -12,18 +12,20 @@ runNumbers = [2,3,4,5,6,7,8,9,10]
 
 # path parts for reading data
 correlationSaveFolder = '/m/cs/scratch/networks/aokorhon/multilayer/outcome/in_and_between_roi_correlations/means/'
-clusteringMethods = ['template_brainnetome','craddock','random_balls','ReHo_seeds_weighted_mean_consistency_voxelwise_thresholding_03_regularization-100','ReHo_seeds_min_correlation_voxelwise_thresholding_03']
+clusteringMethods = ['template_glasser']
+#['template_brainnetome','craddock','random_balls','ReHo_seeds_weighted_mean_consistency_voxelwise_thresholding_03_regularization-100','ReHo_seeds_min_correlation_voxelwise_thresholding_03']
 
 # path parts for saving
-figureSavePath = '/m/cs/scratch/networks/aokorhon/multilayer/outcome/article_figs/correlation_distributions_in_and_between_rois.pdf'
+figureSavePath = '/m/cs/scratch/networks/aokorhon/multilayer/outcome/article_figs/correlation_distributions_in_and_between_rois_template_glasser.pdf'
 
 # visualization parameters:
 colors = ['r','k','b','g','c']
 alphas = [0.9,0.5,0.9,0.9,0.9]
 inROILs = '-'
 betweenROILs = '--'
+bin_width = 0.02
 
-visualize = False
+visualize = True
 
 inROIDistributions = [[] for clusteringMethod in clusteringMethods]
 betweenROIDistributions= [[] for clusteringMethod in clusteringMethods]
@@ -55,6 +57,13 @@ for i, clusteringMethod in enumerate(clusteringMethods):
     meanBetweenROICorrelation = np.sum(meanBetweenROICorrelations) / len(meanBetweenROICorrelations)
     print 'Mean in-ROI correlation, {method}: {value}'.format(method=clusteringMethod, value=str(meanInROICorrelation))
     print 'Mean between-ROI correlation, {method}: {value}'.format(method=clusteringMethod, value=str(meanBetweenROICorrelation))
+
+    # excess area calculation
+    excess_dist = [inROIDistributions[i][ii]-betweenROIDistributions[i][ii] if inROIDistributions[i][ii] >= betweenROIDistributions[i][ii] else 0 for ii in range(len(inROIDistributions[i]))]
+    integral = sum(bin_width * np.array(excess_dist))
+    print_str = clusteringMethod + ' ' + str(integral)
+    print(print_str)
+
 
 if visualize:
     fig = plt.figure()
