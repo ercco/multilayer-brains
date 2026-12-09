@@ -15,19 +15,20 @@ nLayers = 2
 
 # path parts for reading data
 consistency_save_stem = '/scratch/nbe/alex/private/tarmo/article_runs/maxcorr'
-job_labels = ['template_brainnetome','craddock','random_balls','ReHo_seeds_weighted_mean_consistency_voxelwise_thresholding_03_regularization-100','ReHo_seeds_min_correlation_voxelwise_thresholding_03','craddock'] # This label specifies the job submitted to Triton; there may be several jobs saved under each subject
+job_labels = ['template_brainnetome','craddock','random_balls','ReHo_seeds_weighted_mean_consistency_voxelwise_thresholding_03_regularization-100','ReHo_seeds_min_correlation_voxelwise_thresholding_03','template_glasser'] # This label specifies the job submitted to Triton; there may be several jobs saved under each subject
 
 # path parths for saving
-pooled_data_save_path = '/m/cs/scratch/networks/aokorhon/multilayer/outcome/spatial_consistency/pooled_spatial_consistency_dynamics.pkl'
-figure_save_path = '/m/cs/scratch/networks/aokorhon/multilayer/outcome/article_figs/consistency_dynamics.pdf'
+pooled_data_save_path = '/m/cs/scratch/networks/aokorhon/multilayer/outcome/spatial_consistency/pooled_spatial_consistency_dynamics_with_glasser.pkl'
+figure_save_path = '/m/cs/scratch/networks/aokorhon/multilayer/outcome/article_figs/consistency_dynamics_with_glasser.pdf'
 
 # visualization parameters
-colors = ['r','k','b','g','c']
-alphas = [0.9,0.5,0.9,0.9,0.9]
+colors = ['r','k','b','g','c','m']
+alphas = [0.9,0.5,0.9,0.9,0.9,0.9]
 std_alpha = 0.05
 exclude_single_voxels = True
 
-visualize = True
+visualize = False
+calculate_correlations = True
 
 if os.path.isfile(pooled_data_save_path):
     f = open(pooled_data_save_path, 'rb')
@@ -99,5 +100,15 @@ if visualize:
     plt.tight_layout()
     plt.savefig(figure_save_path, format='pdf',bbox_inches='tight')
 
+if calculate_correlations:
+    from scipy.stats import pearsonr
+    for i, (mean_consistency, job_label) in enumerate(zip(mean_consistencies, job_labels)):
+        for mean_consistency2, job_label2 in zip(mean_consistencies[i + 1::], job_labels[i + 1::]):
+            r, p = pearsonr(mean_consistency, mean_consistency2)
+            print('Mean consistency: %s, %s, Pearson r %.10f, p %.10f') % (job_label, job_label2, r, p)
+    for i, (std_consistency, job_label) in enumerate(zip(std_consistencies, job_labels)):
+        for std_consistency2, job_label2 in zip(std_consistencies[i + 1::], job_labels[i + 1::]):
+            r, p = pearsonr(std_consistency, std_consistency2)
+            print('Std consistency: %s, %s, Pearson r %.10f, p %.10f') % (job_label, job_label2, r, p)
 
 

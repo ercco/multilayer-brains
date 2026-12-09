@@ -5,7 +5,8 @@ import pickle
 import numpy as np
 from scipy.stats import median_test
 
-data_path = '/m/cs/scratch/networks/nurmit7/artikkeli_onerva/multilayer-brains/code/stab_scores_with_ROI_size.pickle'
+data_path = '/m/cs/scratch/networks/aokorhon/multilayer/outcome/interlayer_edge_weights.pkl'
+#'/m/cs/scratch/networks/nurmit7/artikkeli_onerva/multilayer-brains/code/stab_scores_with_ROI_size.pickle'
 
 p_reference = 'craddock'
 p_targets = ['ReHo_seeds_weighted_mean_consistency_voxelwise_thresholding_03_regularization-100', 'ReHo_seeds_min_correlation_voxelwise_thresholding_03']
@@ -25,7 +26,7 @@ if isinstance(data[p_reference][0], tuple):
     target_data = [[d[0] for d in data[target]] for target in p_targets]
 else:
     reference_data = data[p_reference] # data contains values
-    target_data = [data[data[target] for target in p_targets]
+    target_data = [data[target] for target in p_targets]
 
 reference_percentile = np.percentile(reference_data, percentile_to_check)
 reference_median = np.median(reference_data)
